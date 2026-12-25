@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双 A 臂悬架 · 整车前视分析器 — 使用说明</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --ink: #1b2735;
+    --muted: #5d6b7c;
+    --line: #dbe3ec;
+    --brand: #1b6fd6;
+    --brand-2: #0f9d76;
+    --warn: #b25b00;
+    --warn-bg: #fff5e6;
+    --tip-bg: #eef6ff;
+    --code-bg: #f1f5f9;
+    --shadow: 0 8px 28px rgba(20, 40, 70, .08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .hero {
+    background: linear-gradient(135deg, #0e2a4a 0%, #123d6b 55%, #0f665c 100%);
+    color: #fff;
+    padding: 46px 24px 38px;
+  }
+  .hero-inner { max-width: 1040px; margin: 0 auto; }
+  .hero h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: .5px; }
+  .hero p { margin: 0; color: #cfe3ff; font-size: 14px; }
+  .hero .badges { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.24);
+    font-size: 12px; color: #eaf4ff;
+  }
+  .layout { max-width: 1040px; margin: 0 auto; padding: 26px 24px 70px; }
+  .toc {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 22px; box-shadow: var(--shadow); margin-bottom: 26px;
+  }
+  .toc h2 { margin: 0 0 10px; font-size: 15px; color: var(--muted); font-weight: 600; letter-spacing: .08em; }
+  .toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  .toc li { margin: 3px 0; font-size: 14px; }
+  @media (max-width: 720px) { .toc ol { columns: 1; } }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 26px 28px; margin: 0 0 22px; box-shadow: var(--shadow);
+  }
+  h2 {
+    margin: 0 0 14px; font-size: 22px; line-height: 1.3;
+    padding-bottom: 10px; border-bottom: 2px solid #e8eef6;
+  }
+  h2 .num {
+    display: inline-block; min-width: 30px; color: var(--brand);
+    font-weight: 700; margin-right: 6px;
+  }
+  h3 { margin: 24px 0 10px; font-size: 17px; color: #17324f; }
+  h4 { margin: 18px 0 8px; font-size: 15px; color: #24425f; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 24px; }
+  li { margin: 4px 0; }
+  code {
+    background: var(--code-bg); border: 1px solid #e2e8f0; border-radius: 5px;
+    padding: 1px 5px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #0b3a66;
+  }
+  pre {
+    background: #0f1e31; color: #dbe9ff; border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  pre code { background: none; border: none; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f2f6fb; color: #29445f; font-weight: 600; }
+  tr:nth-child(even) td { background: #fbfcfe; }
+  .tip, .warn, .note {
+    border-radius: 10px; padding: 12px 15px; margin: 14px 0; font-size: 14px;
+    border: 1px solid;
+  }
+  .tip { background: var(--tip-bg); border-color: #cfe3fb; }
+  .warn { background: var(--warn-bg); border-color: #f0d3ae; color: #6b3b00; }
+  .note { background: #f3faf6; border-color: #cfe9dd; }
+  .tip b, .warn b, .note b { display: inline-block; margin-right: 4px; }
+  figure { margin: 18px 0; }
+  figure img {
+    width: 100%; height: auto; display: block; border-radius: 10px;
+    border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(20,40,70,.08);
+  }
+  figcaption { color: var(--muted); font-size: 12.5px; margin-top: 7px; text-align: center; }
+  .kv { display: grid; grid-template-columns: 210px 1fr; gap: 6px 16px; font-size: 14px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  .pill {
+    display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+    background: #e8f1fd; color: #1b5aa8; border: 1px solid #cfe0f7;
+  }
+  .pill.green { background: #e7f7f0; color: #0c6b4f; border-color: #c8eadc; }
+  .pill.orange { background: #fff3e2; color: #8a4b00; border-color: #f2d7b3; }
+  .footer {
+    max-width: 1040px; margin: 0 auto; padding: 0 24px 40px;
+    color: var(--muted); font-size: 12.5px; text-align: center;
+  }
+  @media print {
+    body { background: #fff; }
+    .hero { background: #fff; color: #000; padding: 0 0 16px; }
+    .hero p, .badge { color: #333; }
+    .badge { border-color: #bbb; background: #f2f2f2; }
+    section { box-shadow: none; border-color: #ccc; page-break-inside: avoid; }
+    .toc { box-shadow: none; page-break-after: always; }
+    a { color: #000; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>双 A 臂悬架 · 整车前视分析器</h1>
+    <p>使用说明 · WISHBONE FRONT VIEW · GROUND-FIXED BODY ROLL &amp; MULTI-BODY DYNAMICS</p>
+    <div class="badges">
+      <span class="badge">版本 2026-12-12</span>
+      <span class="badge">纯前端 · 零依赖</span>
+      <span class="badge">离线运行</span>
+      <span class="badge">Windows / macOS / Linux</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#quick">30 秒上手</a></li>
+    <li><a href="#files">文件说明</a></li>
+    <li><a href="#run">运行环境</a></li>
+    <li><a href="#ui">界面总览</a></li>
+    <li><a href="#modes">两种控制模式</a></li>
+    <li><a href="#results">怎么看结果</a></li>
+    <li><a href="#dynamics">动力学分析</a></li>
+    <li><a href="#params">参数页</a></li>
+    <li><a href="#export">导出与保存</a></li>
+    <li><a href="#workflow">典型工作流</a></li>
+    <li><a href="#limits">模型与假设 / 限制</a></li>
+    <li><a href="#faq">常见问题</a></li>
+    <li><a href="#version">版本</a></li>
+  </ol>
+</nav>
+
+<section id="quick">
+  <h2><span class="num">0</span>30 秒上手</h2>
+  <ol>
+    <li>双击 <code>双A臂悬架分析器.html</code>（单文件版，推荐）。</li>
+    <li>顶部「预设」选一个车型：街道 / 运动 / 赛道 / 越野。</li>
+    <li>底部控制条选 <b>「侧倾」</b>。</li>
+    <li>拖动 <b>侧倾角</b> 滑杆（−30°…+30°）。</li>
+    <li>看右侧 <b>「结果」</b> 页和页面下方的 <b>动力学分析</b> 卡片。</li>
+  </ol>
+  <div class="tip"><b>提示</b>不需要安装、不需要联网、不需要本地服务器。所有计算都在浏览器本地完成。</div>
+</section>
+
+<section id="files">
+  <h2><span class="num">1</span>文件说明</h2>
+  <table>
+    <thead><tr><th>文件</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>双A臂悬架分析器.html</code></td><td><b>单文件版</b>：CSS/JS 全部内嵌，拷到任何电脑双击即可用</td></tr>
+      <tr><td><code>index.html</code></td><td>完整版入口，需要与 <code>app.js</code>、<code>core.js</code>、<code>styles.css</code> 同目录</td></tr>
+      <tr><td><code>app.js</code> / <code>core.js</code> / <code>styles.css</code></td><td>完整版源码（界面 / 力学核心 / 样式）</td></tr>
+      <tr><td><code>启动.command</code></td><td>macOS 启动脚本（双击打开完整版）</td></tr>
+      <tr><td><code>启动.bat</code></td><td>Windows 启动脚本（双击打开完整版）</td></tr>
+      <tr><td><code>README.md</code></td><td>技术说明：公式、假设、模型细节</td></tr>
+      <tr><td><code>使用说明.html</code></td><td>本说明的网页版（推荐阅读 / 打印）</td></tr>
+      <tr><td><code>使用说明.md</code></td><td>本说明的 Markdown 源文件</td></tr>
+      <tr><td><code>使用说明.txt</code></td><td>纯文本快速说明</td></tr>
+      <tr><td><code>manual-assets/</code></td><td>本说明里的截图</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>只想用程序</b>双击 <code>双A臂悬架分析器.html</code> 即可，其他文件可以不管。</div>
+</section>
+
+<section id="run">
+  <h2><span class="num">2</span>运行环境</h2>
+  <ul>
+    <li><b>浏览器</b>：Chrome / Edge / Safari / Firefox 的较新版本。</li>
+    <li><b>系统</b>：Windows、macOS、Linux 均可。</li>
+    <li><b>窗口</b>：建议宽度 ≥ 1440 px；1600×1000 显示效果最佳。</li>
+    <li><b>网络</b>：完全离线，所有计算在浏览器本地完成，不上传任何数据。</li>
+  </ul>
+
+  <h3>macOS</h3>
+  <p>双击 <code>启动.command</code>。如果提示没有权限，在终端执行：</p>
+  <pre><code>chmod +x 启动.command</code></pre>
+  <p>也可以直接双击 <code>index.html</code>。</p>
+
+  <h3>Windows</h3>
+  <p>双击 <code>启动.bat</code>，或直接双击 <code>index.html</code>。</p>
+
+  <h3>页面空白 / 还是旧版本</h3>
+  <p>按 <code>Cmd + Shift + R</code>（macOS）或 <code>Ctrl + F5</code>（Windows）强制刷新。仍不行时，换 Chrome / Edge 打开，或确认文件没有被压缩包“隔离”/移动。</p>
+</section>
+
+<section id="ui">
+  <h2><span class="num">3</span>界面总览</h2>
+  <figure>
+    <img src="manual-assets/overview.jpg" alt="界面总览">
+    <figcaption>主界面：顶部状态条、主视图、底部控制条、右侧参数/结果面板、下方曲线与自由体卡片。</figcaption>
+  </figure>
+
+  <h3>3.1 顶部工具栏</h3>
+  <ul>
+    <li><b>预设</b>：街道舒适 / 运动调校 / 赛道低趴 / 越野长行程。</li>
+    <li><b>重置</b>：清除本机保存的参数，恢复出厂默认。</li>
+    <li><b>导出 CSV</b>：导出当前参数下的轮跳扫描数据。</li>
+    <li><b>导出图像</b>：把主视图画布导出为 PNG。</li>
+  </ul>
+
+  <h3>3.2 顶部状态条（HUD）</h3>
+  <p>显示当前工况的关键数字：侧倾角 φ、升沉 ty、平衡梁角 β、左/右轮荷 Fz、左/右弹簧力 Fs、侧向加速度 ay、需补充力矩 M_need、平衡梁附加力矩（如启用）。</p>
+
+  <h3>3.3 主视图</h3>
+  <p>前视 2D 悬架图，包含左右车轮、上下 A 臂、转向节、弹簧/减振器、车身、平衡梁、重心 CG、重力 W、地面反力、弹簧力、铰点力、瞬心 IC、侧倾中心 RC、静态虚影。</p>
+  <table>
+    <thead><tr><th>开关</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td>力矢量</td><td>显示/隐藏力箭头</td></tr>
+      <tr><td>标注</td><td>显示/隐藏文字标注</td></tr>
+      <tr><td>瞬心 / 侧倾中心</td><td>显示 IC / RC</td></tr>
+      <tr><td>静态虚影</td><td>叠加设计位置的灰色虚影</td></tr>
+      <tr><td>平衡梁锁止</td><td>锁止 = 平衡梁随车身固定；取消 = 平衡梁绕枢轴自由转动</td></tr>
+      <tr><td>力臂</td><td>显示 d_C、d_P 等力臂虚线</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.4 底部控制条</h3>
+  <ul>
+    <li><b>控制</b>：行程 / 侧倾 两种模式。</li>
+    <li><b>行程模式</b>：联动方式（同向 / 反向 / 独立）+ 左/右轮跳滑杆（−80…+80 mm）。</li>
+    <li><b>侧倾模式</b>：侧倾角滑杆（−30°…+30°），下方显示左右行程和垂向平衡状态。</li>
+  </ul>
+
+  <h3>3.5 右侧面板</h3>
+  <ul>
+    <li><b>参数</b>：所有输入参数，修改后自动保存在本机浏览器。</li>
+    <li><b>结果</b>：当前工况的力、力矩、轮荷、弹簧、侧倾平衡状态。</li>
+    <li><b>细节</b>：A 臂长度/夹角/力臂/力矩、平衡梁几何、枢轴反力等。</li>
+  </ul>
+
+  <h3>3.6 下方卡片</h3>
+  <ol>
+    <li>外倾角 / 半轮距变化 / 弹簧力 随轮跳曲线</li>
+    <li>左侧 A 臂受力、右侧 A 臂受力</li>
+    <li>左侧车轮/转向节受力、右侧车轮/转向节受力</li>
+    <li>车架 + 平衡梁受力</li>
+    <li>整车自由体受力</li>
+    <li>整车力 / 力矩平衡表</li>
+    <li><b>动力学分析</b>（多体模型）</li>
+  </ol>
+  <p>页面可以向下滚动；右侧面板会跟随滚动（sticky）。</p>
+</section>
+
+<section id="modes">
+  <h2><span class="num">4</span>两种控制模式</h2>
+
+  <h3>4.1 行程模式（运动学）</h3>
+  <p><b>输入</b>：左/右轮跳，范围 −80…+80 mm。</p>
+  <ul>
+    <li><b>同向</b>：两轮同时上跳/下跳（纯升沉）。</li>
+    <li><b>反向</b>：左轮上跳、右轮下跳（侧倾）。</li>
+    <li><b>独立</b>：左右分别拖动。</li>
+  </ul>
+  <p><b>输出</b>：车身升沉/侧倾、外倾角、半轮距变化、弹簧长度/弹簧力、运动比 MR、轮心高度等。</p>
+  <div class="warn"><b>注意</b>行程模式是<b>运动学模式</b>，只保证几何和轮胎贴地，不强制垂向力平衡。它适合看几何趋势（外倾、轮距、弹簧行程），不代表静态载荷平衡。</div>
+
+  <h3>4.2 侧倾模式（静平衡）</h3>
+  <p><b>输入</b>：侧倾角 φ（−30°…+30°）；ay 是参数页里的预设值（默认 0.10 g）。</p>
+  <p><b>求解</b>：对每个 φ，程序反解车身升沉，使左右轮荷之和等于前轴重力；左右行程由轮胎贴地约束反解。</p>
+  <p><b>输出</b>：左右轮荷、弹簧力、重力侧倾力矩、悬架支承力矩、侧向力矩、需补充力矩 <code>M_need</code>、未平衡时的主动平衡梁角 <code>β_eq</code>、附加力矩 <code>ΔM_beam</code>、调平后残余。</p>
+  <div class="warn">
+    <b>大侧倾角提示</b>
+    默认弹簧/行程下，约 <b>8°</b> 起一侧车轮开始卸载；约 <b>20°</b> 起垂向力可能无法配平；到 <b>30°</b> 时通常是一侧轮荷为 0、另一侧弹簧严重压缩，属于“单轮卸载 / 接近侧翻”。此时顶部会显示 <b>单轮卸载 / 垂向未平衡</b>，动力学卡片会提示“超出弹簧/行程的静力可达范围”。力/动力学结果仅作<b>几何与趋势参考</b>。
+  </div>
+  <figure>
+    <img src="manual-assets/roll30.jpg" alt="+30° 侧倾">
+    <figcaption>+30° 侧倾示例：一侧轮荷为 0，界面显示“单轮卸载 / 垂向未平衡”。</figcaption>
+  </figure>
+</section>
+
+<section id="results">
+  <h2><span class="num">5</span>怎么看结果</h2>
+
+  <h3>5.1 力与力矩</h3>
+  <p>结果页会列出 <code>ΣFx</code>、<code>ΣFz</code>、<code>ΣM_CG</code>、<code>ΣM_CPL</code>、<code>ΣM_CPR</code>、<code>M_need</code>、左右轮荷 Fz、侧向力 Fy、附着率 μ、弹簧力/长度、运动比、轮跳。</p>
+  <p>平衡判据：<code>|ΣFx| &lt; 1 N</code>、<code>|ΣFz| &lt; 1 N</code>、<code>|ΣM| &lt; 1 N·m</code>。这是<b>数值容差</b>，不是要求严格等于 0。</p>
+
+  <h3>5.2 平衡梁附加力矩 ΔM_beam</h3>
+  <p>这是最容易误解的一项，单独说明。</p>
+  <p><b>传导链：</b></p>
+  <pre><code>作动器给平衡梁一个力矩 ΔM_beam
+→ 平衡梁转到 β_eq
+→ 左右弹簧长度改变，弹簧力重新分配
+→ 通过 A 臂 / 转向节传到左右轮荷
+→ 整车侧倾力矩 M_need 被调到 0 附近</code></pre>
+  <p>所以它不是“直接给整车加一个外力矩”，而是通过平衡梁这个<b>内部力分配机构</b>，改变左右轮荷，间接把整车力矩配平。</p>
+
+  <h4>精确关系</h4>
+  <pre><code>M_hold(β) = −ΣM_spring(β)        （弹簧对梁的合力矩的反作用，即作动器要端住的力矩）
+ΔM_beam   = M_hold(β_eq) − M_hold(β_now)
+          = Msum(β_now) − Msum(β_eq)</code></pre>
+  <ul>
+    <li><code>ΔM_beam</code> 是<b>相对当前梁状态</b>的增量，不是总保持力矩。</li>
+    <li>真正让梁停在 <code>β_eq</code> 的是 <code>M_hold(β_eq)</code>。</li>
+    <li><code>ΔM_beam</code> <b>一般不等于</b> <code>M_need</code>，它经过杠杆比和悬架几何放大/缩小。</li>
+    <li>它只重分配左右轮荷，<b>不能改变总垂向载荷</b>。</li>
+  </ul>
+
+  <h4>数值例子（默认参数，ay=0.1，φ=6°）</h4>
+  <table>
+    <thead><tr><th>量</th><th>数值</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>目标梁角 β_eq</td><td>≈ −12°</td><td>平衡梁转到该角</td></tr>
+      <tr><td>附加力矩 ΔM_beam</td><td>≈ −134.7 N·m</td><td>顺时针；相对当前梁角的增量</td></tr>
+      <tr><td>总保持力矩 M_hold</td><td>≈ +3.4 N·m</td><td>作动器要一直端住的力矩</td></tr>
+      <tr><td>调平后残余</td><td>≈ −1.7 N·m</td><td>在 5 N·m 容差内</td></tr>
+    </tbody>
+  </table>
+  <div class="warn"><b>限制</b>平衡梁转角有 <b>±20°</b> 限位；超出显示“无解”。如果垂向本身无法配平（大侧倾角下单轮卸载），只加梁力矩也救不回来。</div>
+
+  <h3>5.3 有效侧倾惯量</h3>
+  <p>动力学卡片里的 <code>M_φφ</code> 是<b>多体有效侧倾惯量</b>，不是参数页的 <code>I_roll</code>。</p>
+  <ul>
+    <li><code>I_roll</code> 只是簧上质量绕自身质心的惯量；</li>
+    <li><code>M_φφ</code> 还包含重心平动、连杆/转向节相对运动、弹簧几何等贡献；</li>
+    <li>默认参数下 <code>I_roll = 30 kg·m²</code>，<code>M_φφ ≈ 52.3 kg·m²</code>；</li>
+    <li>所以不平衡时 <code>φ̈</code> 不再等于 <code>M_need / I_roll</code>。</li>
+  </ul>
+</section>
+
+<section id="dynamics">
+  <h2><span class="num">6</span>动力学分析卡片</h2>
+  <figure>
+    <img src="manual-assets/dynamics.jpg" alt="动力学卡片">
+    <figcaption>动力学卡片：广义坐标、构件角运动、关键点 v/a、弹簧/阻尼与升沉约束开关。</figcaption>
+  </figure>
+
+  <h3>6.1 模型</h3>
+  <p>前视多体模型，广义坐标：</p>
+  <pre><code>q = [ty, φ, β]</code></pre>
+  <ul>
+    <li><code>ty</code>：车身升沉</li>
+    <li><code>φ</code>：车身侧倾</li>
+    <li><code>β</code>：平衡梁相对车身的转角（仅平衡梁解锁且梁质量 &gt; 0 时独立；否则取静力平衡角并固定）</li>
+  </ul>
+  <p>两接地点始终贴地 <code>CP_y = 0</code>，左右行程由 q 反解。左右 A 臂、转向节、平衡梁按实际几何运动。</p>
+  <p>运动方程：</p>
+  <pre><code>M(q)·q̈ + c(q,q̇) = Q(q,q̇)
+
+M = Σ[m·JᵀJ + I·θ'θ'ᵀ]
+c = Σ[m·Jᵀ(H:q̇q̇) + I·θ'(θ'':q̇q̇)]
+Q = 重力 + 侧向惯性力 + 地面侧向力 + 弹簧/阻尼广义力</code></pre>
+  <p><code>J / H / θ' / θ''</code> 由中心差分求得。</p>
+
+  <h3>6.2 质量模型（默认简化）</h3>
+  <ul>
+    <li>簧上质量 = 前轴质量 = <code>整车质量 × 前轴荷比</code></li>
+    <li>轮边质量 / 惯量、单根 A 臂质量、平衡梁质量 = <b>0</b></li>
+  </ul>
+  <p>这样静力位形和动力学完全自洽。需要更真实时，可以在「参数 → 质量分布（动力学）」里调大；调大后可能会出现小的质量分配残差，卡片会显示。</p>
+
+  <h3>6.3 卡片内容</h3>
+  <ul>
+    <li><b>广义坐标表</b>：<code>q / q̇ / q̈</code>、质量矩阵对角、广义力 Q</li>
+    <li><b>Q 分解</b>：重力 / 侧向 / 弹簧阻尼 / 地面侧向</li>
+    <li><b>构件角运动</b>：车身、左/右上下 A 臂、左/右转向节（主销）、平衡梁的 <code>ω / α</code></li>
+    <li><b>关键点表</b>：整车质量加权重心、簧上质心、A/B/C/D、弹簧下支点 S、平衡梁 P_L/P_R/枢轴、轮心 W、接地点 CP 的 <code>x/y</code>、<code>vx/vy/|v|</code>、<code>ax/ay/|a|</code></li>
+    <li><b>弹簧/阻尼</b>：长度、弹簧力、长度变化率、阻尼力</li>
+    <li><b>能量</b>：<code>T / V / E</code>（内部诊断）</li>
+  </ul>
+
+  <h3>6.4 升沉约束开关</h3>
+  <p>卡片左上角有 <b>「升沉自由」</b> 复选框：</p>
+  <ul>
+    <li><b>不勾选（默认）</b>：<code>q̈_ty = 0</code>，与静力位形一致；卡片显示升沉约束反力。</li>
+    <li><b>勾选</b>：完整 2 自由度联立求解，可以看到释放瞬间的垂向加速度。</li>
+  </ul>
+
+  <h3>6.5 初始角速度 ω₀</h3>
+  <p>参数页可以设置 <code>ω₀</code>（°/s）：</p>
+  <ul>
+    <li><code>ω₀ = 0</code>：释放瞬间，速度为 0，但加速度不为 0；</li>
+    <li><code>ω₀ ≠ 0</code>：可以看到各关键点的瞬时速度、连杆角速度。</li>
+  </ul>
+
+  <h3>6.6 平衡工况</h3>
+  <p>静力平衡时 <code>q̈ ≈ 0</code>，所有关键点加速度也 ≈ 0。卡片仍会显示（用于核对），不会隐藏。</p>
+</section>
+
+<section id="params">
+  <h2><span class="num">7</span>参数页</h2>
+
+  <h3>7.1 分组</h3>
+  <table>
+    <thead><tr><th>分组</th><th>参数</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>整车与载荷</td><td>整车质量、前轴荷比、重心高度、侧倾惯量、初始侧倾角速度、附加垂向载荷、ay</td><td>决定 W、离心力、力矩残差</td></tr>
+      <tr><td>质量分布（动力学）</td><td>单轮非簧载质量、非簧载绕轮心惯量、单根 A 臂质量、平衡梁质量</td><td>默认全为 0（简化模型）</td></tr>
+      <tr><td>轮胎与车轮</td><td>轮胎半径/宽度、下球头→轮心、轮心横向偏距、静态外倾</td><td></td></tr>
+      <tr><td>硬点坐标</td><td>A、B</td><td>x 向车外，y 离地</td></tr>
+      <tr><td>连杆长度/设计角</td><td>L₁ / θ₁、L₂ / θ₂</td><td>C/D 硬点由 A/B + 长度/角度自动生成</td></tr>
+      <tr><td>平衡梁/弹簧</td><td>平衡梁全长、梁枢轴高度、弹簧下支点距 A、弹簧刚度、阻尼</td><td>弹簧上支点 = 梁端点</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.2 保存与重置</h3>
+  <ul>
+    <li>参数修改后<b>自动保存在本机浏览器</b>（localStorage），刷新/重开自动恢复。</li>
+    <li>「重置」会清除保存的参数，恢复出厂默认。</li>
+    <li>换电脑不会带走参数；需要迁移时请记录关键参数或截图。</li>
+  </ul>
+
+  <h3>7.3 预设</h3>
+  <table>
+    <thead><tr><th>预设</th><th>特点</th></tr></thead>
+    <tbody>
+      <tr><td>街道舒适</td><td>默认，软弹簧、小外倾</td></tr>
+      <tr><td>运动调校</td><td>更硬弹簧、更大外倾、梁更高</td></tr>
+      <tr><td>赛道低趴</td><td>最硬弹簧、低车身、大外倾</td></tr>
+      <tr><td>越野长行程</td><td>长行程、软弹簧、高梁</td></tr>
+    </tbody>
+  </table>
+  <p>预设只改部分参数，其他参数保持默认。</p>
+</section>
+
+<section id="export">
+  <h2><span class="num">8</span>导出与保存</h2>
+
+  <h3>8.1 导出 CSV</h3>
+  <p>点击顶部「导出 CSV」，导出当前参数下的轮跳扫描：</p>
+  <ul>
+    <li>第 1 行：质量、前轴荷比、每角 Fz、左右行程、车身侧倾/升沉、ay、离心力、Fy、M_lat、M_need</li>
+    <li>第 2 行：表头</li>
+    <li>后续行：<code>travel / camber / halfTrack / springLen / springForce / MR / wheelRate</code></li>
+  </ul>
+  <p>文件为 UTF-8（带 BOM），Excel 打开中文不乱码。</p>
+
+  <h3>8.2 导出图像</h3>
+  <p>点击「导出图像」，把主视图画布导出为 PNG。下方卡片/表格不在 PNG 内；需要完整报告时用浏览器打印（<code>Cmd/Ctrl + P</code>）另存为 PDF。</p>
+
+  <h3>8.3 参数保存</h3>
+  <p>见 7.2。程序不联网，不会把参数上传到任何地方。</p>
+</section>
+
+<section id="workflow">
+  <h2><span class="num">9</span>典型工作流</h2>
+
+  <h3>9.1 看几何趋势</h3>
+  <ol>
+    <li>选「行程」模式。</li>
+    <li>选「同向」，拖动左轮滑杆，看外倾角、半轮距、弹簧力曲线。</li>
+    <li>选「反向」，看侧倾时的几何变化。</li>
+    <li>需要单轮工况时选「独立」。</li>
+  </ol>
+
+  <h3>9.2 看侧倾平衡 / 主动平衡梁</h3>
+  <ol>
+    <li>选「侧倾」模式。</li>
+    <li>设置 ay、质量、重心高度。</li>
+    <li>拖动侧倾角，读 <code>M_need</code>。</li>
+    <li>勾选/取消「平衡梁锁止」对比：锁止 = 普通双 A 臂；自由 = 平衡梁绕枢轴转动，按枢轴力矩为零求 β。</li>
+    <li>看结果里的 <code>β_eq</code>、<code>ΔM_beam</code>、<code>M_hold</code>、调平后残余。</li>
+  </ol>
+
+  <h3>9.3 看动力学</h3>
+  <ol>
+    <li>让工况不平衡（例如 ay=0.3 g、φ=0）。</li>
+    <li>设置 <code>ω₀</code>（0 = 释放瞬间）。</li>
+    <li>看动力学卡片的 <code>q̈</code>、构件 <code>ω/α</code>、关键点 <code>v/a</code>。</li>
+    <li>需要看垂向释放时，勾选「升沉自由」。</li>
+  </ol>
+
+  <h3>9.4 出报告</h3>
+  <ol>
+    <li>调好工况。</li>
+    <li>「导出图像」拿主图。</li>
+    <li>「导出 CSV」拿数据。</li>
+    <li>浏览器打印为 PDF，附上本说明。</li>
+  </ol>
+</section>
+
+<section id="limits">
+  <h2><span class="num">10</span>模型与假设 / 已知限制</h2>
+
+  <h3>10.1 坐标与单位</h3>
+  <ul>
+    <li><code>x</code> 向右（车外），<code>y</code> 向上，地面 <code>y = 0</code></li>
+    <li>长度 mm，力 N，力矩 N·m，角度 deg（内部计算用 rad）</li>
+    <li>逆时针为正</li>
+  </ul>
+
+  <h3>10.2 主要假设</h3>
+  <ul>
+    <li><b>前视 2D</b>：只建模前轴、左右两侧；没有纵向（行驶方向）自由度。</li>
+    <li><b>地面固定</b>：接地点始终贴地；车身升沉/侧倾。</li>
+    <li><b>刚性构件</b>：A 臂、转向节、平衡梁视为刚体；忽略衬套柔性。</li>
+    <li><b>轮胎刚性接触</b>：没有轮胎垂向/侧向柔度，没有侧偏模型。</li>
+    <li><b>线性弹簧</b>：<code>F = k·(L_free − L)</code>，压缩为正，拉伸截断为 0；没有止点/限位块/非线性刚度。</li>
+    <li><b>侧向力分配</b>：按轮荷比例 <code>Fy_i = −ay·Fz_i</code>（等 μ / 等侧偏角假设）。</li>
+    <li><b>平衡梁</b>：转角限位 ±20°；锁止时视为车身的一部分。</li>
+    <li><b>静力容差</b>：力 1 N、力矩 1 N·m；平衡梁调平目标 5 N·m。</li>
+    <li><b>动力学</b>：当前位形的瞬时分析，不是时域积分；默认升沉按静力约束；地面侧向力按当前位形冻结。</li>
+    <li><b>默认质量模型</b>：轮边/A 臂/平衡梁质量为 0；调大后静力位形会有小的质量分配残差。</li>
+  </ul>
+
+  <h3>10.3 不支持 / 需注意</h3>
+  <ul>
+    <li>纵向力（制动/驱动）、俯仰、后轴、整车侧倾刚度分配</li>
+    <li>轮胎侧偏、轮胎垂向柔度、衬套、限位块、摩擦</li>
+    <li>平衡梁锁止机构柔度、作动器动态</li>
+    <li>大侧倾角下的单轮卸载/侧翻不是稳定工况，结果仅参考</li>
+    <li>侧倾角是给定输入，不自动求“侧向加速度-侧倾”耦合平衡</li>
+  </ul>
+</section>
+
+<section id="faq">
+  <h2><span class="num">11</span>常见问题</h2>
+
+  <h3>双击没反应 / 页面空白？</h3>
+  <p>换 Chrome/Edge；确认文件完整；强制刷新 <code>Cmd+Shift+R</code> / <code>Ctrl+F5</code>。不需要本地服务器。</p>
+
+  <h3>macOS 提示 <code>启动.command</code> 没有权限？</h3>
+  <p>终端执行 <code>chmod +x 启动.command</code>，或直接双击 <code>index.html</code>。</p>
+
+  <h3>Windows 双击 <code>.bat</code> 没反应？</h3>
+  <p>直接双击 <code>index.html</code> 即可；<code>.bat</code> 只是帮你调用默认浏览器。</p>
+
+  <h3>拉到 20° 以上显示未平衡 / 单轮卸载？</h3>
+  <p>默认弹簧/行程的物理极限，不是程序错误。调软弹簧、加长自由长度/增加 droop，或减小侧倾角。</p>
+
+  <h3>平衡梁显示“无解”？</h3>
+  <p>目标梁角超过 ±20° 限位，或垂向无法配平。先检查轮荷是否单轮卸载。</p>
+
+  <h3><code>ΔM_beam</code> 为什么和 <code>M_need</code> 不一样？</h3>
+  <p><code>ΔM_beam</code> 是梁上的作动器力矩（相对当前梁角的增量），<code>M_need</code> 是整车侧倾力矩残差；两者经过杠杆比/几何传递，不是同一个量。见 5.2。</p>
+
+  <h3>改了参数想恢复默认？</h3>
+  <p>点顶部「重置」。</p>
+
+  <h3>CSV 中文乱码？</h3>
+  <p>文件是 UTF-8 BOM，Excel 一般可直接打开；如仍乱码，用“数据 → 从文本/CSV”导入并选 UTF-8。</p>
+
+  <h3>需要联网吗？</h3>
+  <p>不需要。所有计算在浏览器本地完成。</p>
+</section>
+
+<section id="version">
+  <h2><span class="num">12</span>版本</h2>
+  <p><span class="pill">2026-12-12</span></p>
+  <ul>
+    <li>前视双 A 臂 + 平衡梁静力分析</li>
+    <li>行程 / 侧倾（±30°）两种模式</li>
+    <li>整车自由体受力 + 力矩平衡表</li>
+    <li>多体动力学：升沉/侧倾（+平衡梁）自由度、弹簧/阻尼广义力、关键点 v/a、连杆/转向节 ω/α</li>
+    <li>默认简化质量模型（轮边/A 臂/平衡梁质量为 0，可调）</li>
+    <li>CSV / PNG 导出</li>
+  </ul>
+</section>
+
+</div>
+
+<div class="footer">
+  双 A 臂悬架 · 整车前视分析器 · 使用说明 2026-12-12<br>
+  技术公式与更多模型细节见随包 <code>README.md</code>。
+</div>
+
+</body>
+</html>

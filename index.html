@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双A臂悬架 · 整车前视分析</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◈</div>
+    <div class="brand-text">
+      <h1>双 A 臂悬架 · 整车前视分析</h1>
+      <p>WISHBONE FRONT VIEW · GROUND-FIXED BODY ROLL &amp; STATIC FORCE</p>
+    </div>
+  </div>
+  <div class="actions">
+    <label class="select-wrap">
+      <span>预设</span>
+      <select id="preset"></select>
+    </label>
+    <button id="btnReset" class="btn ghost">重置</button>
+    <button id="btnCsv" class="btn ghost">导出 CSV</button>
+    <button id="btnPng" class="btn">导出图像</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+
+    <div class="viewport card">
+      <div class="hud" id="hud"></div>
+      <div class="canvas-wrap">
+        <canvas id="scene"></canvas>
+        <div class="err" id="err" hidden></div>
+      </div>
+    </div>
+
+    <div class="travelbar card">
+      <div class="mode-box">
+        <span class="tb-label">控制</span>
+        <div class="seg" id="ctrlSeg">
+          <button data-ctrl="travel">行程</button>
+          <button data-ctrl="roll" class="on">侧倾</button>
+        </div>
+      </div>
+      <div class="ctl-body">
+        <div class="travel-controls" id="travelCtl" hidden>
+          <div class="mode-box">
+            <span class="tb-label">联动</span>
+            <div class="seg" id="modeSeg">
+              <button data-mode="same">同向</button>
+              <button data-mode="opposite" class="on">反向</button>
+              <button data-mode="independent">独立</button>
+            </div>
+          </div>
+          <div class="sliders">
+            <div class="slider-row">
+              <span class="s-label">左轮</span>
+              <input id="travelL" type="range" min="-80" max="80" step="1" value="0">
+              <b id="travelLOut">0 mm</b>
+            </div>
+            <div class="slider-row">
+              <span class="s-label">右轮</span>
+              <input id="travelR" type="range" min="-80" max="80" step="1" value="0">
+              <b id="travelROut">0 mm</b>
+            </div>
+          </div>
+        </div>
+        <div class="roll-controls" id="rollCtl">
+          <div class="sliders">
+            <div class="slider-row">
+              <span class="s-label">侧倾角</span>
+              <div class="range-wrap">
+                <input id="rollAngle" type="range" min="-30" max="30" step="0.1" value="0">
+
+              </div>
+              <b id="rollOut">0.0°</b>
+            </div>
+            <div class="derived" id="derivedTravel">左 0 / 右 0 mm · 垂向平衡</div>
+          </div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="tgForces" checked><span>力矢量</span></label>
+        <label><input type="checkbox" id="tgLabels" checked><span>标注</span></label>
+        <label><input type="checkbox" id="tgIC" checked><span>瞬心 / 侧倾中心</span></label>
+        <label><input type="checkbox" id="tgGhost" checked><span>静态虚影</span></label>
+        <label><input type="checkbox" id="tgBeam" checked><span>平衡梁锁止</span></label>
+        <label><input type="checkbox" id="tgLevers"><span>力臂</span></label>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart card">
+        <div class="chart-head"><span>外倾角（单轮）</span><b id="valCamber">–</b></div>
+        <canvas id="chart1"></canvas>
+      </div>
+      <div class="chart card">
+        <div class="chart-head"><span>半轮距变化（单轮）</span><b id="valTrack">–</b></div>
+        <canvas id="chart2"></canvas>
+      </div>
+      <div class="chart card">
+        <div class="chart-head"><span>弹簧力（单轮）</span><b id="valSpring">–</b></div>
+        <canvas id="chart3"></canvas>
+      </div>
+    </div>
+
+    <div class="fbd-row">
+      <div class="fbd card">
+        <div class="chart-head"><span>左侧 A 臂受力</span><b id="fbdLVal">–</b></div>
+        <canvas id="fbdL"></canvas>
+      </div>
+      <div class="fbd card">
+        <div class="chart-head"><span>右侧 A 臂受力</span><b id="fbdRVal">–</b></div>
+        <canvas id="fbdR"></canvas>
+      </div>
+    </div>
+
+    <div class="wheel-row">
+      <div class="fbd card">
+        <div class="chart-head"><span>左侧车轮 / 转向节受力</span><b id="wheelLVal">–</b></div>
+        <canvas id="wheelL"></canvas>
+      </div>
+      <div class="fbd card">
+        <div class="chart-head"><span>右侧车轮 / 转向节受力</span><b id="wheelRVal">–</b></div>
+        <canvas id="wheelR"></canvas>
+      </div>
+    </div>
+
+    <div class="fbd card chassis-fbd">
+      <div class="chart-head"><span>车架 + 平衡梁 受力（不含上下臂/车轮）</span><b id="chassisVal">–</b></div>
+      <canvas id="chassisFBD"></canvas>
+    </div>
+
+    <div class="fbd card vehicle-fbd">
+      <div class="chart-head"><span>整车受力分析（整车自由体）</span><b id="vehicleFBDVal">–</b></div>
+      <canvas id="vehicleFBD"></canvas>
+    </div>
+
+    <div class="fbd card vehicle-summary-card">
+      <div class="chart-head"><span>整车力 / 力矩平衡</span><b id="vehicleBalanceVal">–</b></div>
+      <div id="vehicleSummary" class="table-wrap"></div>
+    </div>
+
+    <div class="fbd card dynamics-card" id="dynamicsCard" hidden>
+      <div class="chart-head"><span>动力学分析（不平衡）</span><b id="dynamicsVal">–</b></div>
+      <div id="dynamicsBody" class="table-wrap"></div>
+    </div>
+
+  </section>
+
+  <aside class="panel card">
+    <div class="panel-tabs">
+      <button class="tab" data-pane="params">参数</button>
+      <button class="tab on" data-pane="results">结果</button>
+      <button class="tab" data-pane="details">细节</button>
+    </div>
+    <div class="panel-scroll" id="paneParams" hidden>
+      <div id="paramGroups"></div>
+    </div>
+    <div class="panel-scroll" id="paneResults">
+      <div class="legend-box">
+        <span><i style="background:#ff9f43"></i>Fz / Fy</span>
+        <span><i style="background:#ffd166"></i>上臂</span>
+        <span><i style="background:#4dd0e1"></i>下球头</span>
+        <span><i style="background:#3ddc97"></i>弹簧</span>
+        <span><i style="background:#ff7bd5"></i>铰点</span>
+        <span><i style="background:#9d7bff"></i>IC / RC</span>
+      </div>
+      <div id="results"></div>
+    </div>
+    <div class="panel-scroll" id="paneDetails" hidden>
+      <div id="details"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+window.addEventListener('error', function (e) {
+  var el = document.getElementById('err');
+  if (el) { el.hidden = false; el.textContent = '脚本错误：' + (e.message || e.type); }
+});
+</script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
